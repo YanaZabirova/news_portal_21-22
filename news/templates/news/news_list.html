@@ -1,0 +1,39 @@
+{% extends 'news/default.html' %}
+
+{% block title %}Все новости - News Portal{% endblock %}
+
+{% block content %}
+<h2>📋 Все новости</h2>
+
+<div style="background: #e8f4fd; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+    <strong>Всего новостей: {{ news|length }}</strong>
+</div>
+
+{% for post in news %}
+    <div class="news-item">
+        <h3>
+            <a href="/news/{{ post.id }}/" class="news-title">
+                {{ post.title }}
+            </a>
+        </h3>
+        <div class="news-meta">
+            📅 {{ post.created_at|date:"d.m.Y" }}
+        </div>
+
+        <!-- Первые 20 слов текста -->
+        <div style="margin: 10px 0; line-height: 1.5;">
+            {{ post.content|truncatewords:20 }}
+        </div>
+
+        <div style="margin-top: 10px;">
+            {% for category in post.categories.all %}
+                <span style="background: #ecf0f1; padding: 3px 8px; margin: 2px; border-radius: 3px; font-size: 12px;">
+                    #{{ category.name }}
+                </span>
+            {% endfor %}
+        </div>
+    </div>
+{% empty %}
+    <p>😔 Новостей пока нет.</p>
+{% endfor %}
+{% endblock %}

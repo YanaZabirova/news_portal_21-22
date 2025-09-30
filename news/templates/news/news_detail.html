@@ -1,0 +1,46 @@
+{% extends 'news/default.html' %}
+
+{% block title %}{{ news.title }} - News Portal{% endblock %}
+
+{% block content %}
+<article>
+    <h2>{{ news.title }}</h2>
+    <div class="news-meta">
+        👤 Автор: {{ news.author.user.username }} |
+        📅 Дата: {{ news.created_at|date:"d.m.Y H:i" }} |
+        ⭐ Рейтинг: {{ news.rating }}
+    </div>
+
+    <div style="margin: 15px 0;">
+        {% for category in news.categories.all %}
+            <span style="background: #ecf0f1; padding: 3px 8px; margin: 2px; border-radius: 3px; font-size: 12px;">
+                #{{ category.name }}
+            </span>
+        {% endfor %}
+    </div>
+
+    <div style="margin: 25px 0; line-height: 1.6; font-size: 16px;">
+        {{ news.content|linebreaks }}
+    </div>
+
+    <div style="margin-top: 30px;">
+        <a href="/news/" style="color: #3498db; text-decoration: none;">← Вернуться к списку новостей</a>
+    </div>
+</article>
+
+<!-- Блок комментариев -->
+<div style="margin-top: 40px; border-top: 2px solid #ecf0f1; padding-top: 20px;">
+    <h3>💬 Комментарии ({{ news.comment_set.count }})</h3>
+
+    {% for comment in news.comment_set.all %}
+        <div style="border-left: 4px solid #3498db; padding: 10px 15px; margin: 15px 0; background: #f8f9fa;">
+            <strong>{{ comment.user.username }}</strong>
+            <small style="color: #7f8c8d;">({{ comment.created_at|date:"d.m.Y H:i" }})</small>
+            <p style="margin: 8px 0;">{{ comment.text }}</p>
+            <small>⭐ Рейтинг: {{ comment.rating }}</small>
+        </div>
+    {% empty %}
+        <p>💭 Комментариев пока нет.</p>
+    {% endfor %}
+</div>
+{% endblock %}
