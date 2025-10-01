@@ -1,0 +1,44 @@
+{% extends 'news/default.html' %}
+
+{% block title %}
+    {% if form.instance.pk %}Редактировать статью{% else %}Создать статью{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <h1>{% if form.instance.pk %}Редактировать статью{% else %}Создать статью{% endif %}</h1>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label for="id_title" class="form-label">Заголовок</label>
+                {{ form.title }}
+            </div>
+
+            <div class="mb-3">
+                <label for="id_content" class="form-label">Содержание</label>
+                {{ form.content }}
+            </div>
+
+            <div class="mb-3">
+                <label for="id_categories" class="form-label">Категории</label>
+                {{ form.categories }}
+            </div>
+
+            <div class="mb-3">
+                <label for="id_author" class="form-label">Автор</label>
+                {{ form.author }}
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-success">
+                    {% if form.instance.pk %}Сохранить изменения{% else %}Создать статью{% endif %}
+                </button>
+                <a href="{% url 'news_list' %}" class="btn btn-secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

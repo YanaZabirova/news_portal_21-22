@@ -1,39 +1,74 @@
 {% extends 'news/default.html' %}
 
-{% block title %}Все новости - News Portal{% endblock %}
+{% block title %}Список новостей{% endblock %}
 
 {% block content %}
-<h2>📋 Все новости</h2>
+<div class="row">
+    <div class="col">
+        <h1>Все новости</h1>
+        <p class="text-muted">Всего новостей: {{ news|length }}</p>
 
-<div style="background: #e8f4fd; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
-    <strong>Всего новостей: {{ news|length }}</strong>
-</div>
+        {% if news %}
+            <div class="list-group">
+                {% for post in news %}
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h5 class="mb-1">
+                                <a href="{% url 'news_detail' post.pk %}" class="text-decoration-none">
+                                    {{ post.title }}
+                                </a>
+                            </h5>
+                            <small class="text-muted">{{ post.created_at|date:"d.m.Y" }}</small>
+                        </div>
+                        <p class="mb-1">
+                            {{ post.content|truncatewords:20 }}
+                        </p>
+                    </div>
+                {% endfor %}
+            </div>
 
-{% for post in news %}
-    <div class="news-item">
-        <h3>
-            <a href="/news/{{ post.id }}/" class="news-title">
-                {{ post.title }}
-            </a>
-        </h3>
-        <div class="news-meta">
-            📅 {{ post.created_at|date:"d.m.Y" }}
-        </div>
+            <!-- Пагинация -->
+            {% if is_paginated %}
+            <nav class="mt-4">
+                <ul class="pagination">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1">Первая</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">←</a>
+                        </li>
+                    {% endif %}
 
-        <!-- Первые 20 слов текста -->
-        <div style="margin: 10px 0; line-height: 1.5;">
-            {{ post.content|truncatewords:20 }}
-        </div>
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
 
-        <div style="margin-top: 10px;">
-            {% for category in post.categories.all %}
-                <span style="background: #ecf0f1; padding: 3px 8px; margin: 2px; border-radius: 3px; font-size: 12px;">
-                    #{{ category.name }}
-                </span>
-            {% endfor %}
-        </div>
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}">→</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Последняя</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+
+        {% else %}
+            <div class="alert alert-info">
+                Новостей пока нет.
+            </div>
+        {% endif %}
     </div>
-{% empty %}
-    <p>😔 Новостей пока нет.</p>
-{% endfor %}
+</div>
 {% endblock %}

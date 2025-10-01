@@ -1,0 +1,105 @@
+{% extends 'news/default.html' %}
+
+{% block title %}Поиск новостей{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col">
+        <h1>Поиск новостей</h1>
+
+        <!-- Форма поиска -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-4">
+                        <label for="id_title" class="form-label">Название</label>
+                        {{ filterset.form.title }}
+                    </div>
+                    <div class="col-md-4">
+                        <label for="id_author__user__username" class="form-label">Автор</label>
+                        {{ filterset.form.author__user__username }}
+                    </div>
+                    <div class="col-md-4">
+                        <label for="id_created_after" class="form-label">Позже даты</label>
+                        {{ filterset.form.created_after }}
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">Найти</button>
+                        <a href="{% url 'news_search' %}" class="btn btn-secondary">Сбросить</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Результаты поиска -->
+        {% if news %}
+            <h2>Результаты поиска ({{ news|length }})</h2>
+
+            <div class="list-group">
+                {% for post in news %}
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h5 class="mb-1">
+                                <a href="{% url 'news_detail' post.pk %}" class="text-decoration-none">
+                                    {{ post.title }}
+                                </a>
+                            </h5>
+                            <small class="text-muted">{{ post.created_at|date:"d.m.Y" }}</small>
+                        </div>
+                        <p class="mb-1">
+                            {{ post.content|truncatewords:20 }}
+                        </p>
+                        <small class="text-muted">Автор: {{ post.author.user.username }}</small>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Пагинация для результатов поиска -->
+            {% if is_paginated %}
+            <nav class="mt-4">
+                <ul class="pagination">
+                    {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page=1&{{ request.GET.urlencode }}">Первая</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}&{{ request.GET.urlencode }}">←</a>
+                        </li>
+                    {% endif %}
+
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}&{{ request.GET.urlencode }}">{{ num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}&{{ request.GET.urlencode }}">→</a>
+                        </li>
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}&{{ request.GET.urlencode }}">Последняя</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+
+        {% else %}
+            <div class="alert alert-info">
+                {% if request.GET %}
+                    Новостей по вашему запросу не найдено.
+                {% else %}
+                    Введите критерии поиска выше.
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

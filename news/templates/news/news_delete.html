@@ -1,0 +1,25 @@
+{% extends 'news/default.html' %}
+
+{% block title %}Удалить новость{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 mx-auto">
+        <h1>Удалить новость</h1>
+
+        <div class="alert alert-warning">
+            <h4>Вы уверены, что хотите удалить эту новость?</h4>
+            <p><strong>"{{ object.title }}"</strong></p>
+            <p class="text-muted">Опубликовано: {{ object.created_at|date:"d.m.Y" }}</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="mt-4">
+                <button type="submit" class="btn btn-danger">Да, удалить</button>
+                <a href="{% url 'news_detail' object.pk %}" class="btn btn-secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
