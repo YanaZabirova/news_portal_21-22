@@ -1,0 +1,36 @@
+{% extends 'news/default.html' %}
+
+{% block title %}Вход в систему{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6 mx-auto">
+        <h1>Вход в систему</h1>
+        
+        {% if form.errors %}
+        <div class="alert alert-danger">
+            Неправильное имя пользователя или пароль. Попробуйте снова.
+        </div>
+        {% endif %}
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="mb-3">
+                <label for="id_username" class="form-label">Имя пользователя</label>
+                <input type="text" name="username" class="form-control" id="id_username" required>
+            </div>
+            
+            <div class="mb-3">
+                <label for="id_password" class="form-label">Пароль</label>
+                <input type="password" name="password" class="form-control" id="id_password" required>
+            </div>
+            
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Войти</button>
+                <a href="{% url 'news_list' %}" class="btn btn-secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

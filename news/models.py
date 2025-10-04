@@ -62,6 +62,11 @@ class Post(models.Model):
     def __str__(self):
         return self.title
 
+    def is_author(self, user):
+        """Проверяет, является ли пользователь автором этой записи"""
+        return self.author.user == user
+
+
 
 class PostCategory(models.Model):
     post = models.ForeignKey(Post, on_delete=models.CASCADE)

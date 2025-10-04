@@ -23,6 +23,14 @@
                         <p class="mb-1">
                             {{ post.content|truncatewords:20 }}
                         </p>
+                        <small class="text-muted">
+                            Автор: {{ post.author.user.username }} |
+                            Рейтинг: {{ post.rating }} |
+                            Категории:
+                            {% for category in post.categories.all %}
+                                {{ category.name }}{% if not forloop.last %}, {% endif %}
+                            {% endfor %}
+                        </small>
                     </div>
                 {% endfor %}
             </div>

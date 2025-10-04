@@ -9,21 +9,46 @@
     {% bootstrap_javascript %}
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-        <div class="container">
-            <a class="navbar-brand" href="/news/">News Portal</a>
-            <div class="navbar-nav">
-                <a class="nav-link" href="/news/">Все новости</a>
-                <a class="nav-link" href="/news/search/">Поиск</a>
-                <a class="nav-link" href="/news/create/">Создать новость</a>
-                <a class="nav-link" href="/news/articles/create/">Создать статью</a>
-            </div>
-        </div>
-    </nav>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'news_list' %}">News Portal</a>
+        <div class="navbar-nav">
+            <a class="nav-link" href="{% url 'news_list' %}">Новости</a>
+            <a class="nav-link" href="{% url 'article_list' %}">Статьи</a>
 
-    <div class="container mt-4">
-        {% block content %}
-        {% endblock %}
+            {% if user.is_authenticated %}
+                {% with user_group=user.groups.first %}
+                    {% if user_group and user_group.name == 'authors' %}
+                        <a class="nav-link" href="{% url 'news_create' %}">Создать новость</a>
+                        <a class="nav-link" href="{% url 'article_create' %}">Создать статью</a>
+                    {% else %}
+                        <a class="nav-link" href="{% url 'become_author' %}">Стать автором</a>
+                    {% endif %}
+                {% endwith %}
+
+                <a class="nav-link" href="{% url 'profile' %}">Мой профиль</a>
+                <span class="navbar-text">Привет, {{ user.username }}!</span>
+                <a class="nav-link" href="{% url 'account_logout' %}">Выйти</a>
+            {% else %}
+                <a class="nav-link" href="{% url 'account_login' %}">Войти</a>
+                <a class="nav-link" href="{% url 'account_signup' %}">Регистрация</a>
+            {% endif %}
+        </div>
     </div>
+</nav>
+
+<div class="container mt-4">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% block content %}
+    {% endblock %}
+</div>
 </body>
 </html>

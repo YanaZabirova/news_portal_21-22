@@ -1,0 +1,39 @@
+{% extends 'news/default.html' %}
+
+{% block title %}{{ article.title }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col">
+        <article>
+            <h1>{{ article.title }}</h1>
+            <div class="text-muted mb-3">
+                <small>
+                    Опубликовано: {{ article.created_at|date:"d.m.Y" }} |
+                    Автор: {{ article.author.user.username }} |
+                    Рейтинг: {{ article.rating }}
+                </small>
+            </div>
+
+            <div class="mb-3">
+                <strong>Категории:</strong>
+                {% for category in article.categories.all %}
+                    <span class="badge bg-secondary">{{ category.name }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="content mb-4">
+                {{ article.content|linebreaks }}
+            </div>
+
+            <div class="d-flex gap-2 mb-4">
+                {% if user.is_authenticated and article.is_author user %}
+                    <a href="{% url 'article_edit' article.pk %}" class="btn btn-warning">Редактировать</a>
+                    <a href="{% url 'article_delete' article.pk %}" class="btn btn-danger">Удалить</a>
+                {% endif %}
+                <a href="{% url 'article_list' %}" class="btn btn-secondary">← Назад к списку статей</a>
+            </div>
+        </article>
+    </div>
+</div>
+{% endblock %}

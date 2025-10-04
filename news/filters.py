@@ -1,26 +1,19 @@
 import django_filters
-from django_filters import FilterSet, DateFilter, CharFilter
-from .models import Post
 from django import forms
+from .models import Post
 
-
-class PostFilter(FilterSet):
-    title = CharFilter(
-        field_name='title',
+class PostFilter(django_filters.FilterSet):
+    title = django_filters.CharFilter(
         lookup_expr='icontains',
         label='Название',
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Введите название'})
+        widget=forms.TextInput(attrs={'class': 'form-control'})
     )
-
-    author__user__username = CharFilter(
-        field_name='author__user__username',
+    author__user__username = django_filters.CharFilter(
         lookup_expr='icontains',
-        label='Автор',
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Введите имя автора'})
+        label='Имя автора',
+        widget=forms.TextInput(attrs={'class': 'form-control'})
     )
-
-    created_after = DateFilter(
-        field_name='created_at',
+    created_at = django_filters.DateFilter(
         lookup_expr='gt',
         label='Позже даты',
         widget=forms.DateInput(attrs={'class': 'form-control', 'type': 'date'})
@@ -28,4 +21,4 @@ class PostFilter(FilterSet):
 
     class Meta:
         model = Post
-        fields = []
+        fields = ['title', 'author__user__username', 'created_at']
