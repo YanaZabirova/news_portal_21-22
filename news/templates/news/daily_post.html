@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Новые статьи за неделю</title>
+</head>
+<body>
+    <h2>Новые статьи за неделю!</h2>
+
+    <p>За последнюю неделю появились новые публикации:</p>
+
+    <ul>
+    {% for post in posts %}
+        <li>
+            <strong>{{ post.title }}</strong><br>
+            <em>Опубликовано: {{ post.created_at|date:"d.m.Y" }}</em><br>
+            <a href="{{ link }}/news/{{ post.id }}">Читать статью</a>
+        </li>
+        <br>
+    {% endfor %}
+    </ul>
+
+    <hr>
+    <small>Это еженедельная рассылка. Вы можете отписаться в настройках вашего профиля.</small>
+</body>
+</html>

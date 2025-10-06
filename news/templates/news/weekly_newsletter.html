@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Новые статьи за неделю</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #28a745; color: white; padding: 20px; text-align: center; }
+        .post { background: white; padding: 15px; margin: 10px 0; border-left: 4px solid #007bff; }
+        .footer { text-align: center; margin-top: 20px; font-size: 12px; color: #666; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📰 News Portal</h1>
+            <h2>Новые статьи за неделю {{ week_start }} - {{ week_end }}</h2>
+        </div>
+
+        <div>
+            <p>За последнюю неделю появились новые публикации:</p>
+
+            {% for post in posts %}
+            <div class="post">
+                <h3>{{ post.title }}</h3>
+                <p><strong>Автор:</strong> {{ post.author.user.username }}</p>
+                <p><strong>Опубликовано:</strong> {{ post.created_at|date:"d.m.Y" }}</p>
+                <p>{{ post.preview }}</p>
+                <a href="{{ link }}/news/{{ post.id }}">Читать статью →</a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="footer">
+            <p>Это еженедельная рассылка. Вы можете отписаться в настройках вашего профиля.</p>
+            <p><a href="{{ link }}/categories/">Управление подписками</a></p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,51 @@
+{% extends 'news/default.html' %}
+
+{% block title %}Мои подписки{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col">
+        <h1>📋 Мои подписки</h1>
+
+        {% if subscriptions %}
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Категория</th>
+                            <th>Дата подписки</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for subscription in subscriptions %}
+                        <tr>
+                            <td>
+                                <strong>{{ subscription.category.name }}</strong>
+                                <br>
+                                <small class="text-muted">Статей: {{ subscription.category.post_set.count }}</small>
+                            </td>
+                            <td>{{ subscription.subscribed_at|date:"d.m.Y H:i" }}</td>
+                            <td>
+                                <a href="{% url 'unsubscribe_category' subscription.category.id %}"
+                                   class="btn btn-sm btn-outline-danger">Отписаться</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                <h4>🤷‍♂️ У вас нет активных подписок</h4>
+                <p>Перейдите в <a href="{% url 'category_list' %}">список категорий</a>, чтобы подписаться на интересующие темы.</p>
+            </div>
+        {% endif %}
+
+        <div class="mt-4">
+            <a href="{% url 'category_list' %}" class="btn btn-primary">📂 Все категории</a>
+            <a href="{% url 'news_list' %}" class="btn btn-secondary">← Назад к новостям</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

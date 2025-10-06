@@ -1,49 +1,60 @@
 {% extends 'news/default.html' %}
 
 {% block title %}
-    {% if object %}Редактировать новость{% else %}Создать новость{% endif %}
+    {% if form.instance.pk %}Редактирование новости{% else %}Создание новости{% endif %}
 {% endblock %}
 
 {% block content %}
-<div class="row">
-    <div class="col-md-8 mx-auto">
-        <h1>{% if object %}Редактировать новость{% else %}Создать новость{% endif %}</h1>
-
-        <form method="post">
-            {% csrf_token %}
-
-            <div class="mb-3">
-                <label for="{{ form.title.id_for_label }}" class="form-label">Заголовок</label>
-                {{ form.title }}
-                {% if form.title.errors %}
-                    <div class="alert alert-danger">{{ form.title.errors }}</div>
-                {% endif %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title mb-0">
+                    {% if form.instance.pk %}
+                        ✏️ Редактирование новости
+                    {% else %}
+                        📢 Создание новости
+                    {% endif %}
+                </h4>
             </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
 
-            <div class="mb-3">
-                <label for="{{ form.content.id_for_label }}" class="form-label">Содержание</label>
-                {{ form.content }}
-                {% if form.content.errors %}
-                    <div class="alert alert-danger">{{ form.content.errors }}</div>
-                {% endif %}
-            </div>
+                    <div class="mb-3">
+                        <label class="form-label">Заголовок</label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                            <div class="text-danger">{{ form.title.errors }}</div>
+                        {% endif %}
+                    </div>
 
-            <div class="mb-3">
-                <label for="{{ form.categories.id_for_label }}" class="form-label">Категории</label>
-                {{ form.categories }}
-                {% if form.categories.errors %}
-                    <div class="alert alert-danger">{{ form.categories.errors }}</div>
-                {% endif %}
-            </div>
+                    <div class="mb-3">
+                        <label class="form-label">Текст новости</label>
+                        {{ form.content }}
+                        {% if form.content.errors %}
+                            <div class="text-danger">{{ form.content.errors }}</div>
+                        {% endif %}
+                    </div>
 
-            <div class="d-flex gap-2">
-                <button type="submit" class="btn btn-primary">
-                    {% if object %}Сохранить{% else %}Создать{% endif %}
-                </button>
-                <a href="{% if object %}{% url 'news_detail' object.pk %}{% else %}{% url 'news_list' %}{% endif %}"
-                   class="btn btn-secondary">Отмена</a>
+                    <div class="mb-3">
+                        <label class="form-label">Категории</label>
+                        {{ form.categories }}
+                        {% if form.categories.errors %}
+                            <div class="text-danger">{{ form.categories.errors }}</div>
+                        {% endif %}
+                        <div class="form-text">Удерживайте Ctrl для выбора нескольких категорий</div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            {% if form.instance.pk %}Обновить{% else %}Создать{% endif %}
+                        </button>
+                        <a href="{% url 'news_list' %}" class="btn btn-secondary">Отмена</a>
+                    </div>
+                </form>
             </div>
-        </form>
+        </div>
     </div>
 </div>
 {% endblock %}

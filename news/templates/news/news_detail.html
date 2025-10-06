@@ -3,35 +3,59 @@
 {% block title %}{{ news_item.title }}{% endblock %}
 
 {% block content %}
-<div class="row">
-    <div class="col">
-        <h1>{{ news_item.title }}</h1>
-        <div class="text-muted mb-3">
-            <small>
-                Опубликовано: {{ news_item.created_at|date:"d.m.Y" }} |
-                Автор: {{ news_item.author.user.username }} |
-                Рейтинг: {{ news_item.rating }}
-            </small>
-        </div>
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <article class="card">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h1 class="card-title mb-0">{{ news_item.title }}</h1>
+                    <div>
+                        {% if user == news_item.author.user %}
+                        <a href="{% url 'news_edit' news_item.pk %}" class="btn btn-sm btn-outline-primary">✏️ Редактировать</a>
+                        <a href="{% url 'news_delete' news_item.pk %}" class="btn btn-sm btn-outline-danger">🗑️ Удалить</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="text-muted mb-3">
+                    <small>
+                        👤 Автор: {{ news_item.author.user.username }} |
+                        📅 Опубликовано: {{ news_item.created_at|date:"d.m.Y H:i" }} |
+                        ⭐ Рейтинг: {{ news_item.rating }} |
+                        📁 Категории:
+                        {% for category in news_item.categories.all %}
+                            <span class="badge bg-secondary">{{ category.name }}</span>
+                        {% endfor %}
+                    </small>
+                </div>
 
-        <div class="mb-3">
-            <strong>Категории:</strong>
-            {% for category in news_item.categories.all %}
-                <span class="badge bg-secondary">{{ category.name }}</span>
-            {% endfor %}
-        </div>
+                <div class="news-content">
+                    {{ news_item.content|linebreaks }}
+                </div>
 
-        <div class="content mb-4">
-            {{ news_item.content|linebreaks }}
-        </div>
+                <div class="mt-4">
+                    <button onclick="likePost({{ news_item.pk }})" class="btn btn-outline-success">👍 {{ news_item.rating }}</button>
+                    <button onclick="dislikePost({{ news_item.pk }})" class="btn btn-outline-danger">👎</button>
+                </div>
+            </div>
+        </article>
 
-        <div class="d-flex gap-2 mb-4">
-            {% if user.is_authenticated and user == news_item.author.user %}
-                <a href="{% url 'news_edit' news_item.pk %}" class="btn btn-warning">Редактировать</a>
-                <a href="{% url 'news_delete' news_item.pk %}" class="btn btn-danger">Удалить</a>
-            {% endif %}
+        <div class="mt-4">
             <a href="{% url 'news_list' %}" class="btn btn-secondary">← Назад к списку новостей</a>
         </div>
     </div>
 </div>
+
+<script>
+function likePost(postId) {
+    // Реализация лайков (упрощенная)
+    alert('Функция лайков будет реализована в следующей версии');
+}
+
+function dislikePost(postId) {
+    // Реализация дизлайков (упрощенная)
+    alert('Функция дизлайков будет реализована в следующей версии');
+}
+</script>
 {% endblock %}

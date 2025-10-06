@@ -4,36 +4,37 @@
 
 {% block content %}
 <div class="row">
-    <div class="col">
-        <h1>Поиск новостей</h1>
-
-        <!-- Форма поиска -->
-        <div class="card mb-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">🔍 Поиск новостей</h5>
+            </div>
             <div class="card-body">
-                <form method="get" class="row g-3">
-                    <div class="col-md-4">
-                        <label for="id_title" class="form-label">Название</label>
-                        {{ filterset.form.title }}
+                <form method="get">
+                    <div class="mb-3">
+                        <label class="form-label">Название</label>
+                        {{ filter.form.title }}
                     </div>
-                    <div class="col-md-4">
-                        <label for="id_author__user__username" class="form-label">Автор</label>
-                        {{ filterset.form.author__user__username }}
+                    <div class="mb-3">
+                        <label class="form-label">Автор</label>
+                        {{ filter.form.author__user__username }}
                     </div>
-                    <div class="col-md-4">
-                        <label for="id_created_after" class="form-label">Позже даты</label>
-                        {{ filterset.form.created_after }}
+                    <div class="mb-3">
+                        <label class="form-label">Опубликовано после</label>
+                        {{ filter.form.created_after }}
                     </div>
-                    <div class="col-12">
-                        <button type="submit" class="btn btn-primary">Найти</button>
-                        <a href="{% url 'news_search' %}" class="btn btn-secondary">Сбросить</a>
-                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Найти</button>
+                    <a href="{% url 'news_search' %}" class="btn btn-outline-secondary w-100 mt-2">Сбросить</a>
                 </form>
             </div>
         </div>
+    </div>
 
-        <!-- Результаты поиска -->
+    <div class="col-md-8">
+        <h1>Результаты поиска</h1>
+
         {% if news %}
-            <h2>Результаты поиска ({{ news|length }})</h2>
+            <p class="text-muted">Найдено: {{ news.paginator.count }} новостей</p>
 
             <div class="list-group">
                 {% for post in news %}
@@ -46,24 +47,21 @@
                             </h5>
                             <small class="text-muted">{{ post.created_at|date:"d.m.Y" }}</small>
                         </div>
-                        <p class="mb-1">
-                            {{ post.content|truncatewords:20 }}
-                        </p>
-                        <small class="text-muted">Автор: {{ post.author.user.username }}</small>
+                        <p class="mb-1">{{ post.preview }}</p>
+                        <small class="text-muted">
+                            Автор: {{ post.author.user.username }} | Рейтинг: {{ post.rating }}
+                        </small>
                     </div>
                 {% endfor %}
             </div>
 
-            <!-- Пагинация для результатов поиска -->
+            <!-- Пагинация -->
             {% if is_paginated %}
             <nav class="mt-4">
-                <ul class="pagination">
+                <ul class="pagination justify-content-center">
                     {% if page_obj.has_previous %}
                         <li class="page-item">
-                            <a class="page-link" href="?page=1&{{ request.GET.urlencode }}">Первая</a>
-                        </li>
-                        <li class="page-item">
-                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}&{{ request.GET.urlencode }}">←</a>
+                            <a class="page-link" href="?page=1&{{ request.GET.urlencode|cut:'page=' }}">Первая</a>
                         </li>
                     {% endif %}
 
@@ -74,17 +72,14 @@
                             </li>
                         {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
                             <li class="page-item">
-                                <a class="page-link" href="?page={{ num }}&{{ request.GET.urlencode }}">{{ num }}</a>
+                                <a class="page-link" href="?page={{ num }}&{{ request.GET.urlencode|cut:'page=' }}">{{ num }}</a>
                             </li>
                         {% endif %}
                     {% endfor %}
 
                     {% if page_obj.has_next %}
                         <li class="page-item">
-                            <a class="page-link" href="?page={{ page_obj.next_page_number }}&{{ request.GET.urlencode }}">→</a>
-                        </li>
-                        <li class="page-item">
-                            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}&{{ request.GET.urlencode }}">Последняя</a>
+                            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}&{{ request.GET.urlencode|cut:'page=' }}">Последняя</a>
                         </li>
                     {% endif %}
                 </ul>
@@ -93,11 +88,8 @@
 
         {% else %}
             <div class="alert alert-info">
-                {% if request.GET %}
-                    Новостей по вашему запросу не найдено.
-                {% else %}
-                    Введите критерии поиска выше.
-                {% endif %}
+                <h4>Ничего не найдено</h4>
+                <p>Попробуйте изменить параметры поиска.</p>
             </div>
         {% endif %}
     </div>

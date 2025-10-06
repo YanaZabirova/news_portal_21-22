@@ -1,12 +1,14 @@
 {% extends 'news/default.html' %}
 
-{% block title %}Список новостей{% endblock %}
+{% block title %}Новости{% endblock %}
 
 {% block content %}
 <div class="row">
     <div class="col">
-        <h1>Все новости</h1>
-        <p class="text-muted">Всего новостей: {{ news|length }}</p>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>📰 Все новости</h1>
+            <span class="badge bg-primary fs-6">Всего: {{ news_count }}</span>
+        </div>
 
         {% if news %}
             <div class="list-group">
@@ -18,19 +20,26 @@
                                     {{ post.title }}
                                 </a>
                             </h5>
-                            <small class="text-muted">{{ post.created_at|date:"d.m.Y" }}</small>
+                            <small class="text-muted">{{ post.created_at|date:"d.m.Y H:i" }}</small>
                         </div>
                         <p class="mb-1">
-                            {{ post.content|truncatewords:20 }}
+                            {{ post.preview }}
                         </p>
-                        <small class="text-muted">
-                            Автор: {{ post.author.user.username }} |
-                            Рейтинг: {{ post.rating }} |
-                            Категории:
-                            {% for category in post.categories.all %}
-                                {{ category.name }}{% if not forloop.last %}, {% endif %}
-                            {% endfor %}
-                        </small>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                👤 {{ post.author.user.username }} |
+                                ⭐ {{ post.rating }} |
+                                📁 {% for category in post.categories.all %}
+                                    {{ category.name }}{% if not forloop.last %}, {% endif %}
+                                {% endfor %}
+                            </small>
+                            <div>
+                                {% if user == post.author.user %}
+                                <a href="{% url 'news_edit' post.pk %}" class="btn btn-sm btn-outline-primary">✏️</a>
+                                <a href="{% url 'news_delete' post.pk %}" class="btn btn-sm btn-outline-danger">🗑️</a>
+                                {% endif %}
+                            </div>
+                        </div>
                     </div>
                 {% endfor %}
             </div>
@@ -38,13 +47,13 @@
             <!-- Пагинация -->
             {% if is_paginated %}
             <nav class="mt-4">
-                <ul class="pagination">
+                <ul class="pagination justify-content-center">
                     {% if page_obj.has_previous %}
                         <li class="page-item">
-                            <a class="page-link" href="?page=1">Первая</a>
+                            <a class="page-link" href="?page=1">« Первая</a>
                         </li>
                         <li class="page-item">
-                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">←</a>
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">← Назад</a>
                         </li>
                     {% endif %}
 
@@ -62,10 +71,10 @@
 
                     {% if page_obj.has_next %}
                         <li class="page-item">
-                            <a class="page-link" href="?page={{ page_obj.next_page_number }}">→</a>
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}">Вперед →</a>
                         </li>
                         <li class="page-item">
-                            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Последняя</a>
+                            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Последняя »</a>
                         </li>
                     {% endif %}
                 </ul>
@@ -73,8 +82,12 @@
             {% endif %}
 
         {% else %}
-            <div class="alert alert-info">
-                Новостей пока нет.
+            <div class="alert alert-info text-center">
+                <h4>📭 Новостей пока нет</h4>
+                <p>Будьте первым, кто создаст новость!</p>
+                {% if user.is_authenticated and user.groups.all.0.name == 'authors' %}
+                <a href="{% url 'news_create' %}" class="btn btn-primary">Создать первую новость</a>
+                {% endif %}
             </div>
         {% endif %}
     </div>
